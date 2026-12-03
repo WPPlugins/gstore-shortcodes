@@ -1,0 +1,40 @@
+# Spanish (Spain) translation of GStore Tools.
+# Copyright (C) 2026 GMETI
+# This file is distributed under the GNU General Public License v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: GStore Tools 1.1.0\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: gstore-shortcodes\n"
+
+#: gstore-shortcodes.php
+msgid "%d product"
+msgstr "%d producto"
+
+#: gstore-shortcodes.php
+msgid "%d products"
+msgstr "%d productos"
+
+#: includes/filters.php
+msgid "Maximum"
+msgstr "Máximo"
+
+#: includes/filters.php
+msgid "Minimum"
+msgstr "Mínimo"
+
+#: gstore-shortcodes.php
+msgid "See all in"
+msgstr "Ver todo en"
+
+#: gstore-shortcodes.php
+msgid "See more"
+msgstr "Ver más"
+
+#: gstore-shortcodes.php
+msgid "this plugin only works with the GStore theme active."
+msgstr "este plugin solo funciona con el tema GStore activo."

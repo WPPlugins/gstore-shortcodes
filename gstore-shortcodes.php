@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       GStore Shortcodes
- * Description:       Shortcodes for the GStore theme: home page blocks (categories, tiles and product rows) and header and footer pieces for Elementor Header & Footer Builder. Requires the GStore theme.
- * Version:           1.0.1
+ * Plugin Name:       GStore Tools
+ * Description:       Companion plugin for the GStore theme: live search suggestions, shop filters with real counts, home page blocks (categories, tiles and product rows) and header and footer pieces for Elementor Header & Footer Builder. Requires the GStore theme.
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            GMETI
@@ -16,7 +16,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GSTORE_SHORTCODES_VERSION', '1.0.1' );
+define( 'GSTORE_SHORTCODES_VERSION', '1.1.0' );
+define( 'GSTORE_SHORTCODES_FILE', __FILE__ );
+
+/**
+ * Textos de los bloques de portada. Si el tema tiene ese campo en Apariencia › Textos de la tienda, se usa el suyo.
+ *
+ * @param string $key Clave del texto.
+ * @return string
+ */
+function gstore_shortcodes_text( $key ) {
+	if ( array_key_exists( $key, gstore_text_fields() ) ) {
+		return gstore_t( $key );
+	}
+	$defaults = array(
+		'home_more'       => __( 'See more', 'gstore-shortcodes' ),
+		'home_tile_more'  => __( 'See all in', 'gstore-shortcodes' ),
+		/* translators: %d: number of products. */
+		'home_count_one'  => __( '%d product', 'gstore-shortcodes' ),
+		/* translators: %d: number of products. */
+		'home_count_many' => __( '%d products', 'gstore-shortcodes' ),
+	);
+	return isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
+}
 
 /**
  * Etiquetas y atributos que pueden salir de los shortcodes: los de una entrada más los iconos SVG
@@ -89,6 +111,51 @@ add_action(
 		}
 		require __DIR__ . '/includes/home-blocks.php';
 		require __DIR__ . '/includes/header-parts.php';
+		// Búsqueda en vivo y filtros de la tienda (necesitan WooCommerce).
+		if ( class_exists( 'WooCommerce' ) ) {
+			require __DIR__ . '/includes/live-search.php';
+			require __DIR__ . '/includes/filters.php';
+		}
+	},
+	20
+);
+
+// Traducción incluida (languages/): completa lo que aún no esté en translate.wordpress.org, que tiene prioridad.
+add_action(
+	'init',
+	function () {
+		$mo = __DIR__ . '/languages/gstore-shortcodes-' . determine_locale() . '.mo';
+		if ( is_readable( $mo ) ) {
+			load_textdomain( 'gstore-shortcodes', $mo );
+		}
+	}
+);
+
+// Estilos (bloques de portada, filtros y sugerencias) y la búsqueda en vivo, después de los del tema.
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		if ( ! function_exists( 'gstore_t' ) ) {
+			return;
+		}
+		wp_enqueue_style( 'gmk-shortcodes', plugins_url( 'assets/gstore-shortcodes.css', GSTORE_SHORTCODES_FILE ), array( 'gstore-main' ), GSTORE_SHORTCODES_VERSION );
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			return;
+		}
+		$alt = 'alt' === gstore_lang();
+		wp_enqueue_script( 'gmk-shortcodes', plugins_url( 'assets/gstore-shortcodes.js', GSTORE_SHORTCODES_FILE ), array(), GSTORE_SHORTCODES_VERSION, true );
+		wp_localize_script(
+			'gmk-shortcodes',
+			'GSTORE_SC',
+			array(
+				'ajax'  => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'gstore_search' ),
+				'lang'  => gstore_current_language(),
+				'i18n'  => $alt
+					? array( 'none' => gstore_t( 'alt_search_none' ), 'all' => gstore_t( 'alt_search_all' ), 'cat' => gstore_t( 'alt_search_cat' ) )
+					: array( 'none' => gstore_t( 'search_none' ), 'all' => gstore_t( 'search_see_all' ), 'cat' => gstore_t( 'search_cat' ) ),
+			)
+		);
 	},
 	20
 );
@@ -99,6 +166,6 @@ add_action(
 		if ( function_exists( 'gstore_t' ) || ! current_user_can( 'switch_themes' ) ) {
 			return;
 		}
-		echo '<div class="notice notice-warning"><p><strong>GStore Shortcodes:</strong> ' . esc_html__( 'this plugin only works with the GStore theme active.', 'gstore-shortcodes' ) . '</p></div>';
+		echo '<div class="notice notice-warning"><p><strong>GStore Tools:</strong> ' . esc_html__( 'this plugin only works with the GStore theme active.', 'gstore-shortcodes' ) . '</p></div>';
 	}
 );

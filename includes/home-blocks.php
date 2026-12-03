@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_shortcode(
 	'gstore_email',
 	function () {
-		return '<a class="gmk-email" href="mailto:' . esc_attr( gstore_email() ) . '">' . esc_html( gstore_email() ) . '</a>';
+		return gstore_email() ? '<a class="gmk-email" href="mailto:' . esc_attr( gstore_email() ) . '">' . esc_html( gstore_email() ) . '</a>' : '';
 	}
 );
 
@@ -23,7 +23,7 @@ add_shortcode(
 add_shortcode(
 	'gstore_link',
 	function ( $atts ) {
-		$atts = shortcode_atts( array( 'page' => 'shop', 'text' => gstore_t( 'home_more' ), 'class' => 'gmk-btn' ), $atts );
+		$atts = shortcode_atts( array( 'page' => 'shop', 'text' => gstore_shortcodes_text( 'home_more' ), 'class' => 'gmk-btn' ), $atts );
 		if ( in_array( $atts['page'], array( 'shop', 'myaccount', 'cart' ), true ) && function_exists( 'wc_get_page_permalink' ) ) {
 			$url = wc_get_page_permalink( $atts['page'] );
 		} elseif ( 0 === strpos( $atts['page'], 'cat:' ) ) {
@@ -48,7 +48,7 @@ add_shortcode(
 			$out .= '<a class="gmk-cats__item" href="' . esc_url( get_term_link( $term ) ) . '">';
 			$out .= '<span class="gmk-cats__img">' . ( $img ? gstore_shortcodes_kses( wp_get_attachment_image( $img, 'woocommerce_thumbnail' ) ) : '' ) . '</span>';
 			$out .= '<span class="gmk-cats__name">' . esc_html( $term->name ) . '</span>';
-			$out .= '<span class="gmk-cats__count">' . wp_kses_post( str_replace( '%d', '<span data-no-translation>' . (int) $term->count . '</span>', esc_html( 1 === (int) $term->count ? gstore_t( 'home_count_one' ) : gstore_t( 'home_count_many' ) ) ) ) . '</span></a>';
+			$out .= '<span class="gmk-cats__count">' . wp_kses_post( str_replace( '%d', '<span data-no-translation>' . (int) $term->count . '</span>', esc_html( 1 === (int) $term->count ? gstore_shortcodes_text( 'home_count_one' ) : gstore_shortcodes_text( 'home_count_many' ) ) ) ) . '</span></a>';
 		}
 		return $out . '</div>';
 	}
@@ -75,7 +75,7 @@ add_shortcode(
 			foreach ( $products as $product ) {
 				$out .= '<a href="' . esc_url( $product->get_permalink() ) . '">' . gstore_shortcodes_kses( $product->get_image( 'woocommerce_thumbnail' ) ) . '<span>' . esc_html( wp_trim_words( $product->get_name(), 4, '…' ) ) . '</span></a>';
 			}
-			$out .= '</div><a class="gmk-tile__more" href="' . esc_url( get_term_link( $term ) ) . '">' . esc_html( gstore_t( 'home_tile_more' ) . ' ' . $term->name ) . '</a></div>';
+			$out .= '</div><a class="gmk-tile__more" href="' . esc_url( get_term_link( $term ) ) . '">' . esc_html( gstore_shortcodes_text( 'home_tile_more' ) . ' ' . $term->name ) . '</a></div>';
 		}
 		return $out . '</div>';
 	}
@@ -118,7 +118,7 @@ add_shortcode(
 		if ( $atts['link'] ) {
 			$more = $atts['link'];
 		}
-		$out = '<section class="gmk-row"><div class="gmk-row__head"><h2>' . esc_html( $atts['title'] ) . '</h2><a href="' . esc_url( $more ) . '">' . esc_html( gstore_t( 'home_more' ) ) . '</a></div><div class="gmk-row__track">';
+		$out = '<section class="gmk-row"><div class="gmk-row__head"><h2>' . esc_html( $atts['title'] ) . '</h2><a href="' . esc_url( $more ) . '">' . esc_html( gstore_shortcodes_text( 'home_more' ) ) . '</a></div><div class="gmk-row__track">';
 		foreach ( $products as $product ) {
 			$out .= '<a class="gmk-row__item" href="' . esc_url( $product->get_permalink() ) . '">';
 			$out .= '<span class="gmk-row__img">' . gstore_shortcodes_kses( $product->get_image( 'woocommerce_thumbnail' ) ) . ( $product->is_on_sale() ? '<span class="onsale">' . esc_html( gstore_t( 'sale_badge' ) ) . '</span>' : '' ) . '</span>';
